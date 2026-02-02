@@ -118,6 +118,40 @@ export async function login(email, password) {
   return loginMock(email, password);
 }
 
+// ---- Patient API (for mobile app) ----
+export async function patientSignup({ practiceCode, name, email, password, phone, dob }) {
+  if (!BASE) return { ok: false, error: 'Patient signup requires the API server' };
+  const r = await fetch(BASE + '/patients/signup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ practiceCode, name, email, password, phone, dob }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) return { ok: false, error: data.error || 'Sign up failed' };
+  return { ok: true, patient: data.patient };
+}
+
+export async function patientLogin(email, password) {
+  if (!BASE) return { ok: false, error: 'Patient login requires the API server' };
+  const r = await fetch(BASE + '/patients/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) return { ok: false, error: data.error || 'Login failed' };
+  return { ok: true, patient: data.patient };
+}
+
+export async function submitPatientPhoto(patientId, date, slot, imageUrl) {
+  if (!BASE) return Promise.reject(new Error('Photo submission requires the API server'));
+  return fetchJson('/patients/photo', {
+    method: 'POST',
+    headers: { 'X-Patient-Id': patientId, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date, slot, imageUrl }),
+  });
+}
+
 export function getCurrentOrthodontist() {
   return orthodontist;
 }

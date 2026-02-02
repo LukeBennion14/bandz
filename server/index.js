@@ -16,9 +16,13 @@ const PORT = process.env.PORT || 3001;
 
 const SLOT_NAMES = { 1: 'Morning', 2: 'Midday', 3: 'Evening' };
 
-// MVP: simple auth — send X-Ortho-Id after login (no JWT yet)
+// MVP: simple auth — send X-Ortho-Id or X-Patient-Id after login (no JWT yet)
 function getOrthoId(req) {
   return req.headers['x-ortho-id'] || null;
+}
+
+function getPatientId(req) {
+  return req.headers['x-patient-id'] || null;
 }
 
 // ---- POST /api/signup ----
@@ -91,6 +95,151 @@ app.post('/api/login', async (req, res) => {
       email: row.email,
     },
   });
+});
+
+// ---- POST /api/patients/signup (mobile app: patient joins practice with code) ----
+app.post('/api/patients/signup', async (req, res) => {
+  try {
+    const { practiceCode, name, email, password, phone, dob } = req.body || {};
+    if (!practiceCode || !name || !email || !password) {
+      return res.status(400).json({ error: 'Practice code, name, email, and password are required' });
+    }
+    const code = String(practiceCode).trim().toUpperCase();
+    const practice = await pool.query('SELECT id FROM practices WHERE practice_code = $1', [code]);
+    if (practice.rows.length === 0) {
+      return res.status(404).json({ error: 'Practice not found. Check your practice code.' });
+    }
+    const practiceId = practice.rows[0].id;
+    const existing = await pool.query('SELECT 1 FROM patients WHERE email = $1', [email.trim()]);
+    if (existing.rows.length > 0) {
+      return res.status(400).json({ error: 'An account with that email already exists' });
+    }
+    const patientId = 'patient-' + crypto.randomUUID().slice(0, 8);
+    const today = new Date().toISOString().slice(0, 10);
+    await pool.query(
+      `INSERT INTO patients (id, practice_id, name, status, created_at, start_date, dob, contact, email, password_hash)
+       VALUES ($1, $2, $3, 'active', $4, $5, $6, $7, $8, $9)`,
+      [
+        patientId,
+        practiceId,
+        (name || '').trim(),
+        today,
+        today,
+        dob || null,
+        (phone || '').trim() || null,
+        email.trim(),
+        password,
+      ]
+    );
+    res.status(201).json({
+      patient: {
+        id: patientId,
+        practice_id: practiceId,
+        name: (name || '').trim(),
+        email: email.trim(),
+      },
+    });
+  } catch (err) {
+    console.error('Patient signup error:', err);
+    res.status(500).json({ error: err.message || 'Sign up failed' });
+  }
+});
+
+// ---- POST /api/patients/login (mobile app: patient logs in) ----
+app.post('/api/patients/login', async (req, res) => {
+  const { email, password } = req.body || {};
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password required' });
+  }
+  const r = await pool.query(
+    `SELECT id, practice_id, name, email, status FROM patients
+     WHERE email = $1 AND password_hash = $2`,
+    [email.trim(), password]
+  );
+  if (r.rows.length === 0) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+  const row = r.rows[0];
+  res.json({
+    patient: {
+      id: row.id,
+      practice_id: row.practice_id,
+      name: row.name,
+      email: row.email,
+      status: row.status,
+    },
+  });
+});
+
+// ---- POST /api/patients/photo (mobile app: patient submits photo for a slot) ----
+app.post('/api/patients/photo', async (req, res) => {
+  const patientId = getPatientId(req);
+  if (!patientId) return res.status(401).json({ error: 'X-Patient-Id required' });
+
+  const { date, slot, imageUrl } = req.body || {};
+  if (!date || !slot || !imageUrl) {
+    return res.status(400).json({ error: 'date, slot, and imageUrl required' });
+  }
+  if (![1, 2, 3].includes(Number(slot))) {
+    return res.status(400).json({ error: 'slot must be 1 (Morning), 2 (Midday), or 3 (Evening)' });
+  }
+
+  const patient = await pool.query(
+    'SELECT id, practice_id FROM patients WHERE id = $1 AND password_hash IS NOT NULL',
+    [patientId]
+  );
+  if (patient.rows.length === 0) {
+    return res.status(401).json({ error: 'Invalid or inactive patient' });
+  }
+  const practiceId = patient.rows[0].practice_id;
+
+  // Find or create daily_prompt
+  const promptId = `prompt-${patientId}-${date}-${slot}`;
+  let prompt = await pool.query(
+    'SELECT id, notification_sent_at, submission_deadline_at FROM daily_prompts WHERE id = $1',
+    [promptId]
+  );
+
+  if (prompt.rows.length === 0) {
+    // Create prompt: get schedule or use defaults
+    const sched = await pool.query(
+      'SELECT notification_time FROM schedule_slots WHERE practice_id = $1 AND date = $2 AND slot = $3',
+      [practiceId, date, slot]
+    );
+    const defaultTimes = { 1: '09:00', 2: '13:00', 3: '19:00' };
+    let timeStr = defaultTimes[slot];
+    if (sched.rows[0]?.notification_time) {
+      const t = sched.rows[0].notification_time;
+      timeStr = typeof t === 'string' ? t.slice(0, 5) : `${String(t.hours ?? 9).padStart(2, '0')}:${String(t.minutes ?? 0).padStart(2, '0')}`;
+    }
+    const [h, m] = timeStr.split(':').map(Number);
+    const notifAt = new Date(`${date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`);
+    const deadlineAt = new Date(notifAt.getTime() + 2 * 60 * 60 * 1000); // 2 hours after
+    await pool.query(
+      `INSERT INTO daily_prompts (id, patient_id, date, slot, notification_sent_at, submission_deadline_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [promptId, patientId, date, slot, notifAt, deadlineAt]
+    );
+    prompt = await pool.query(
+      'SELECT id, notification_sent_at, submission_deadline_at FROM daily_prompts WHERE id = $1',
+      [promptId]
+    );
+  }
+
+  const row = prompt.rows[0];
+  const now = new Date();
+  const deadline = new Date(row.submission_deadline_at);
+  const isOnTime = now <= deadline;
+
+  const subId = `sub-${promptId}`;
+  await pool.query(
+    `INSERT INTO photo_submissions (id, daily_prompt_id, image_url, submitted_at, is_on_time)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (daily_prompt_id) DO UPDATE SET image_url = $3, submitted_at = $4, is_on_time = $5`,
+    [subId, promptId, imageUrl, now, isOnTime]
+  );
+
+  res.json({ ok: true, isOnTime });
 });
 
 // ---- GET /api/dashboard/stats ----
