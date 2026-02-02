@@ -1,0 +1,107 @@
+.reports-page {
+  max-width: 1000px;
+}
+
+.report-section {
+  margin-bottom: 2rem;
+}
+
+.reports-page .section-title {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.filter-row {
+  margin-bottom: 1rem;
+}
+
+.filter-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.filter-select {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.reports-table th,
+.reports-table td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.reports-table th {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.reports-table tbody tr {
+  cursor: pointer;
+}
+
+.reports-table tbody tr:hover,
+.reports-table tbody tr.selected {
+  background: rgba(63, 185, 80, 0.1);
+}
+
+.reports-table .patient-link {
+  color: var(--green-primary);
+  font-weight: 500;
+}
+
+.patient-detail .summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.patient-detail .summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.patient-detail .card-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.patient-detail .card-value {
+  display: block;
+  font-size: 0.95rem;
+  margin-top: 0.25rem;
+}
+
+.subsection-title {
+  margin: 1rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.daily-table .daily-cell {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}

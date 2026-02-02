@@ -1,0 +1,195 @@
+.schedule-page {
+  max-width: 1200px;
+}
+
+.schedule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.schedule-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.audience-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.audience-select {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.week-btn {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.week-btn:hover {
+  background: var(--bg-input);
+}
+
+.week-label {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.schedule-error {
+  color: var(--red-muted);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 100px repeat(7, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.schedule-row {
+  display: contents;
+}
+
+.schedule-row.header-row .schedule-cell {
+  font-weight: 600;
+  padding: 0.5rem;
+}
+
+.schedule-cell {
+  padding: 0.5rem;
+  min-width: 80px;
+}
+
+.day-header {
+  text-align: center;
+}
+
+.day-name {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.day-date {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.slot-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+}
+
+.slot-cell {
+  position: relative;
+}
+
+.slot-btn {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--green-light);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.slot-btn:hover {
+  background: var(--green-primary);
+}
+
+.slot-btn.editing {
+  border-color: var(--green-primary);
+  box-shadow: 0 0 0 2px rgba(63, 185, 80, 0.3);
+}
+
+.slot-menu {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.slot-menu:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-edit {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.btn-edit:hover {
+  background: var(--bg-input);
+}
+
+.btn-randomize {
+  padding: 0.6rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--green-primary);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.btn-randomize:hover {
+  background: var(--green-hover);
+}

@@ -1,8 +1,29 @@
-# React + Vite
+# BANDZ MVP
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Orthodontic rubber band compliance: patients take 3 photos per day; orthodontists review and mark “rubber band present?”.
 
-Currently, two official plugins are available:
+## Build plan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+See **[STEP-BY-STEP.md](./STEP-BY-STEP.md)** for the phased build plan.
+
+**Current step:** 1 — Orthodontist web app shell (layout, dark theme, sidebar, routing) ✅
+
+## Run the orthodontist web app
+
+```bash
+npm install
+npm run dev
+```
+
+Open the URL shown (e.g. http://localhost:5173). You get:
+
+- Dark theme with green accents
+- Left sidebar: Dashboard, Patients, Settings
+- Top header: search, notifications, profile
+- Placeholder content on each page
+
+## Tech
+
+- **Web:** React 18 + Vite + React Router
+- **Mobile (later):** TBD (React Native/Expo or PWA)
+- **Backend (later):** TBD for patients, photos, and review data
